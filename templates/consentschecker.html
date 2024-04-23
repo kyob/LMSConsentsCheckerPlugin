@@ -1,0 +1,84 @@
+{extends file="layout.html"}
+{block name=title}::: LMS :{$layout.pagetitle|striphtml} :::{/block}
+{block name=module_content}
+    <h1>{trans("Consents checker")}</h1>
+    <hr>
+    {if !empty($customers_without_email)}
+        <h2>{trans("Customers without an e-mail address provided, but with consent to e-mail communication selected.")}</h2>
+        <a href="?m=consentschecker&action=update_email_all&id=0" style="background: pink" class="lms-ui-button lms-ui-link-button" onclick="return confirmLink(this, '{trans('Are you sure you want to update?')}');"><i class="lms-ui-icon-warn"></i> &nbsp; {trans("Mass correction of consents for everyone without an e-mail address!")}</a>
+        <table class="lmsbox lms-ui-background-cycle">
+            <thead>
+                <tr>
+                    <th class="text-center">#</th>
+                    <th>{trans("First/last name")} / {trans("Division")}</th>
+                    <th class="text-center">{trans("invoice delivery via e-mail")}</th>
+                    <th class="text-center">{trans("message delivery via e-mail")}</th>
+                    <th class="text-center">{trans("cancellation of a traditional invoice (agreement on an electronic invoice)")}</th>
+                    <th class="text-center">{trans("Actions")}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {assign var="counter" value=1}
+                {foreach from=$customers_without_email item=item name=customers}
+                    <tr class="highlight{if $item.deleted==1} blend{/if}">
+                        <td>{$counter}.</td>
+                        <td>
+                            <a href="?m=customerinfo&id={$item.id}">{$item.name} {$item.lastname} ({$item.id})</a>
+                        </td>
+                        <td class="text-center bold {if $item.invoicenotice == 1}red{else}green{/if}">
+                            {if $item.invoicenotice == 1}ON{else}OFF{/if}
+                        </td>
+                        <td class="text-center bold {if $item.mailingnotice == 1}red{else}green{/if}">
+                            {if $item.mailingnotice == 1}ON{else}OFF{/if}
+                        </td>
+                        <td class="text-center bold {if $item.einvoice == 1}red{else}green{/if}">
+                            {if $item.einvoice == 1}ON{else}OFF{/if}
+                        </td>
+                        <td class="text-center">
+                            <a class="lms-ui-button lms-ui-link-button" style="background: Wheat" href="?m=consentschecker&id={$item.id}&action=update_email" onclick="return confirmLink(this,'{trans("Are you sure you want to update?")}');">{trans("Fix!")}</a>
+                        </td>
+                    </tr>
+                    {assign var="counter" value=$counter+1}
+                {/foreach}
+            </tbody>
+        </table>
+    {else}
+        <h2><i class="lms-ui-icon-mail"></i> &nbsp; {trans('No issues were found with the consents for email contact.')}</h2>
+    {/if}
+
+    <hr>
+    {if !empty($customers_without_mobile)}
+        <h2>{trans("Customers who have consented to SMS communication but haven't provided a mobile phone number.")}</h2>
+        <a href="?m=consentschecker&action=update_mobile_all&id=0" style="background: pink" class="lms-ui-button lms-ui-link-button" onclick="return confirmLink(this, '{trans('Are you sure you want to update consents for all listed customers?')}');"><i class="lms-ui-icon-warn"></i> &nbsp; <strong>UWAGA!</strong> &nbsp; Masowa korekta zgód dla wszystkich bez telefonu komórkowego!</a>
+        <table class="lmsbox lms-ui-background-cycle">
+            <thead>
+                <tr>
+                    <th class="text-center">#</th>
+                    <th>{trans("First/last name")} / {trans("Division")}</th>
+                    <th class="text-center">{trans("message delivery via sms")}</th>
+                    <th class="text-center">{trans("Actions")}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {assign var="counter" value=1}
+                {foreach from=$customers_without_mobile item=item name=customers}
+                    <tr class="highlight{if $item.deleted==1} blend{/if}">
+                        <td>{$counter}.</td>
+                        <td>
+                            <a href="?m=customerinfo&id={$item.id}">{$item.name} {$item.lastname} ({$item.id})</a>
+                        </td>
+                        <td class="text-center bold {if $item.smsnotice == 1}red{else}green{/if}">
+                            {if $item.smsnotice == 1}ON{else}OFF{/if}
+                        </td>
+                        <td class="text-center">
+                            <a class="lms-ui-button lms-ui-link-button" style="background: Wheat" href="?m=consentschecker&id={$item.id}&action=update_mobile" onclick="return confirmLink(this,'{trans("Are you sure you want to update?")}');">{trans("Fix!")}</a>
+                        </td>
+                    </tr>
+                    {assign var="counter" value=$counter+1}
+                {/foreach}
+            </tbody>
+        </table>
+    {else}
+        <h2><i class="lms-ui-icon-phone"></i> &nbsp; {trans('No issues were found with the consents for mobile phone contact.')}</h2>
+    {/if}
+{/block}
